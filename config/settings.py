@@ -3,24 +3,25 @@ Configuration management using Pydantic Settings.
 """
 import os
 import torch
-import pydantic
 from pydantic_settings import BaseSettings
 from pydantic import Field, ConfigDict
 from typing import List, Dict, Set
 
+
 class Settings(BaseSettings):
     # Silence Pydantic V2 warning about 'model_' prefix
     model_config = ConfigDict(protected_namespaces=(), env_file=".env", case_sensitive=False)
-    
-    # Paths
-    base_dir: str = Field(default="/home/subhadip/CrashHive/Damage_truck/")
+
+    # Paths & runtime
+    base_dir: str = ""
     output_dir: str = "outputs"
-    
+    preload_models: bool = True
+
     # Vehicle type
     vehicle: str = "truck"
     
     # Model settings
-    model_id: str = "Qwen/Qwen3-VL-4B-Instruct"
+    model_id: str = "Qwen/Qwen3-VL-2B-Instruct"
     dtype: str = "bfloat16"
     
     # Image processing

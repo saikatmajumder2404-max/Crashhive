@@ -19,8 +19,8 @@ def load_qwen_vlm(settings):
     
     target_dtype = torch.bfloat16 if settings.dtype == "bfloat16" else torch.float32
     model = AutoModelForImageTextToText.from_pretrained(
-        settings.model_id, 
-        torch_dtype=target_dtype,
+        settings.model_id,
+        dtype=target_dtype,
         low_cpu_mem_usage=True
     ).eval()
     gc.collect()

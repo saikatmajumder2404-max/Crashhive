@@ -94,5 +94,20 @@ class TestDamageService(unittest.TestCase):
         self.assertEqual(best_id, 1)
 
 
+class TestFileUtils(unittest.TestCase):
+    def test_load_images_from_bytes(self):
+        import io
+        buf = io.BytesIO()
+        Image.new("RGB", (2000, 1000)).save(buf, format="PNG")
+        imgs, names = file_utils.load_images_from_bytes([("dir/car.png", buf.getvalue())])
+        self.assertEqual(names, ["car.png"])
+        self.assertEqual(len(imgs), 1)
+        self.assertLessEqual(max(imgs[0].size), 1024)
+
+    def test_load_images_from_bytes_invalid(self):
+        with self.assertRaises(ValueError):
+            file_utils.load_images_from_bytes([("bad.png", b"not-image")])
+
+
 if __name__ == "__main__":
     unittest.main()

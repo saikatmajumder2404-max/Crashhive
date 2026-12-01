@@ -9,6 +9,24 @@ from huggingface_hub import hf_hub_download
 from ultralytics import YOLO
 from transformers import SamModel, SamProcessor
 
+# Fix for older YOLO model compatibility
+import sys
+from ultralytics.nn.modules import head, block
+
+class Segment26(head.Segment):
+    """Compatibility wrapper for older YOLO segmentation models."""
+    pass
+
+class Proto26(block.Proto):
+    """Compatibility wrapper for older YOLO proto models."""
+    pass
+
+# Register the classes so torch.load can find them
+head.Segment26 = Segment26
+sys.modules['ultralytics.nn.modules.head'].Segment26 = Segment26
+block.Proto26 = Proto26
+sys.modules['ultralytics.nn.modules.block'].Proto26 = Proto26
+
 
 def load_yolo_damage(settings) -> YOLO:
     """Load YOLO damage segmentation model."""
