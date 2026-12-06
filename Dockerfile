@@ -20,12 +20,11 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY api/ api/
-COPY config/ config/
-COPY core/ core/
-COPY drivers/ drivers/
-COPY services/ services/
-COPY utils/ utils/
+COPY API/ API/
+COPY Config/ Config/
+COPY Helper/ Helper/
+COPY Utils/ Utils/
+COPY application.py .
 COPY __init__.py .
 
 EXPOSE 8000
@@ -33,4 +32,4 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=10s --start-period=120s --retries=3 \
   CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health').read()"
 
-CMD ["python", "-m", "uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["python", "-m", "uvicorn", "application:application", "--host", "0.0.0.0", "--port", "8000"]

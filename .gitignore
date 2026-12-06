@@ -6,6 +6,13 @@ __pycache__/
 venv/
 .env
 .pytest_cache/
-outputs/
+outputs/*
+!outputs/.gitkeep
 outputs_*/
+.cache/
+runs/
+*.pt
+*.pth
+*.bin
+*.safetensors
 *.log

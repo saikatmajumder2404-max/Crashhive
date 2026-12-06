@@ -3,15 +3,16 @@ Detection driver.
 Runs YOLO damage detection + SAM mask refinement.
 """
 import numpy as np
-from core.context import PipelineContext
-from services import damage_service
+
+from Helper.detectionModule import yoloSamHelper
+from Helper.pipelineModule.pipelineContext import PipelineContext
 
 
 async def run_detection_driver(ctx: PipelineContext, view_idx: int, img) -> PipelineContext:
     """Run YOLO + SAM detection for one image."""
     bgr_full = np.array(img)[:, :, ::-1].copy()
     # 1. YOLO damage detection
-    dmgs_raw = damage_service.yolo_damage(
+    dmgs_raw = yoloSamHelper.yolo_damage(
         ctx.models["yolo"],
         bgr_full,
         conf=ctx.settings.yolo_conf,
@@ -21,7 +22,7 @@ async def run_detection_driver(ctx: PipelineContext, view_idx: int, img) -> Pipe
 
     # 2. SAM mask refinement
     try:
-        sam_masks = damage_service.get_sam_masks(
+        sam_masks = yoloSamHelper.get_sam_masks(
             ctx.models["sam"],
             img,
             [d[3] for d in dmgs_raw]

@@ -14,7 +14,7 @@ os.environ["PRELOAD_MODELS"] = "false"
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from fastapi.testclient import TestClient
-from api.main import app
+from application import app
 
 
 def _make_png_bytes() -> bytes:
@@ -73,7 +73,7 @@ class TestAPI(unittest.TestCase):
             ctx.records = [{"view": 1, "part": "front bumper", "final": "damage"}]
             return ctx
 
-        with patch("api.main._run_pipeline_sync", side_effect=fake_pipeline):
+        with patch("API.analyzeController._run_pipeline_sync", side_effect=fake_pipeline):
             resp = self.client.post(
                 "/analyze/upload",
                 files={"files": ("front.png", _make_png_bytes(), "image/png")},

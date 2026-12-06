@@ -2,7 +2,7 @@
 from dataclasses import dataclass, field
 from PIL import Image
 from typing import Any, Dict, List
-from config.settings import Settings
+from Config.settings import Settings
 
 @dataclass
 class PipelineContext:

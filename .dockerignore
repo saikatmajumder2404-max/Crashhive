@@ -9,5 +9,5 @@ venv/
 outputs/
 outputs_*/
 tests/
-Readme.md
+README.md
 install.sh

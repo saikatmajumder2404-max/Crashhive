@@ -1,43 +1,13 @@
 """
 Damage detection service wrappers.
-Handles YOLO and SAM model loading and inference.
+Handles YOLO and SAM inference and part support scoring.
 """
 import cv2
 import numpy as np
 import torch
-from huggingface_hub import hf_hub_download
 from ultralytics import YOLO
-from transformers import SamModel, SamProcessor
-
-# Fix for older YOLO model compatibility
-import sys
-from ultralytics.nn.modules import head, block
-
-class Segment26(head.Segment):
-    """Compatibility wrapper for older YOLO segmentation models."""
-    pass
-
-class Proto26(block.Proto):
-    """Compatibility wrapper for older YOLO proto models."""
-    pass
-
-# Register the classes so torch.load can find them
-head.Segment26 = Segment26
-sys.modules['ultralytics.nn.modules.head'].Segment26 = Segment26
-block.Proto26 = Proto26
-sys.modules['ultralytics.nn.modules.block'].Proto26 = Proto26
 
 
-def load_yolo_damage(settings) -> YOLO:
-    """Load YOLO damage segmentation model."""
-    print("Loading YOLO damage model ...")
-    return YOLO(hf_hub_download("mitbersh/car-damage-segmentation", "damage_segmentation.pt"))
-def load_sam(settings) -> dict:
-    """Load SAM (Segment Anything Model) for mask refinement."""
-    print("Loading SAM ...")
-    processor = SamProcessor.from_pretrained("facebook/sam-vit-base")
-    model = SamModel.from_pretrained("facebook/sam-vit-base").eval()
-    return {"processor": processor, "model": model}
 def yolo_damage(model: YOLO, bgr: np.ndarray, conf: float = 0.12, imgsz: int = 640) -> list:
     """
     Run YOLO damage detection.
@@ -50,13 +20,13 @@ def yolo_damage(model: YOLO, bgr: np.ndarray, conf: float = 0.12, imgsz: int = 6
         for i, b in enumerate(r.boxes):
             box = [float(v) for v in b.xyxy[0].tolist()]
             m = np.zeros((H, W), np.uint8)
-            
+
             if r.masks is not None and i < len(r.masks.xy) and len(r.masks.xy[i]) >= 3:
                 cv2.fillPoly(m, [r.masks.xy[i].astype(np.int32)], 1)
             else:
                 x1, y1, x2, y2 = map(int, box)
                 m[y1:y2, x1:x2] = 1
-            
+
             cand.append((
                 float(b.conf),
                 str(model.names[int(b.cls)]).lower(),
@@ -72,6 +42,8 @@ def yolo_damage(model: YOLO, bgr: np.ndarray, conf: float = 0.12, imgsz: int = 6
             keep.append((c, n, m, b))
 
     return keep
+
+
 @torch.inference_mode()
 def get_sam_masks(sam_ctx: dict, pil_img, boxes: list) -> list:
     """
@@ -98,6 +70,8 @@ def get_sam_masks(sam_ctx: dict, pil_img, boxes: list) -> list:
 
     masks = masks.numpy()  # (n_boxes, 1, H, W)
     return [masks[i, 0].astype(bool) for i in range(len(boxes))]
+
+
 def support(box: tuple, dmgs: list, mat: str, expect: dict) -> tuple:
     """
     Best YOLO damage evidence inside a part box.

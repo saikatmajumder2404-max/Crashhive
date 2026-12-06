@@ -10,10 +10,11 @@ from PIL import Image
 # Ensure project root is in path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from config.settings import Settings
-from core.context import PipelineContext
-from utils import vision_utils, file_utils
-from services import verdict_service, damage_service
+from Config.settings import Settings
+from Helper.pipelineModule.pipelineContext import PipelineContext
+from Utils import visionUtils as vision_utils, fileUtils as file_utils
+from Helper.verdictModule import verdictHelper as verdict_service
+from Helper.detectionModule import yoloSamHelper as damage_service
 
 
 class TestSettings(unittest.TestCase):
